@@ -1,6 +1,6 @@
-Django==6.1.1
-tensorflow==2.21.0
-numpy==2.5.3
-h5py==3.14.0
-keras==3.15.1
+Django
+tensorflow
+numpy
+h5py
+keras
 gunicorn
