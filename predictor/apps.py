@@ -12,6 +12,9 @@ class PredictorConfig(AppConfig):
     def ready(self):
         import tensorflow as tf
         from tensorflow.keras.models import load_model
+        # Optimize TensorFlow for low-end CPUs (like Render Free Tier)
+        tf.config.threading.set_inter_op_parallelism_threads(1)
+        tf.config.threading.set_intra_op_parallelism_threads(1)
         
         # Paths to models
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
