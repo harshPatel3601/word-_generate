@@ -4,6 +4,8 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from predictor.services import predict_next_words
 from predictor.apps import PredictorConfig
+from predictor.models import PredictionLog
+import time
 
 @ensure_csrf_cookie
 def index(request):
@@ -27,8 +29,21 @@ def predict_api(request):
                 return JsonResponse({"error": "No text provided"}, status=400)
                 
             
-            # Predict
+            # Predict & Measure Latency
+            start_time = time.time()
             result = predict_next_words(seed_text, num_words, temperature)
+            latency_ms = (time.time() - start_time) * 1000
+            
+            # Log Telemetry
+            if isinstance(result, dict) and "error" not in result:
+                PredictionLog.objects.create(
+                    seed_text=seed_text,
+                    generated_text=result["result"],
+                    temperature=temperature,
+                    num_words=num_words,
+                    confidence_score=result.get("confidence", 0.0),
+                    latency_ms=latency_ms
+                )
             
             return JsonResponse(result)
             
